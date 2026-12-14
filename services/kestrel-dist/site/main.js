@@ -277,6 +277,50 @@ function setupThemes() {
 	label.textContent = 'Kestrel'
 }
 
+/* ---------- Reviews (loaded from reviews.json, which you fill in yourself) ---------- */
+
+function escapeHtml(text) {
+	const div = document.createElement('div')
+	div.textContent = text
+	return div.innerHTML
+}
+
+function stars(rating) {
+	const n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)))
+	if (!n) return ''
+	return `<div class="stars" aria-label="${n} out of 5">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</div>`
+}
+
+async function loadReviews() {
+	const section = document.getElementById('reviews')
+	const grid = document.getElementById('reviews-grid')
+	if (!section || !grid) return
+	try {
+		const response = await fetch('/reviews.json', { cache: 'no-store' })
+		if (!response.ok) return
+		const reviews = await response.json()
+		if (!Array.isArray(reviews) || reviews.length === 0) return // stays hidden until you add real ones
+		grid.innerHTML = reviews
+			.filter((r) => r && typeof r.text === 'string' && r.text.trim())
+			.map((r) => {
+				const name = r.name ? escapeHtml(String(r.name)) : 'A Kestrel player'
+				const role = r.role ? `<span class="role">${escapeHtml(String(r.role))}</span>` : ''
+				return `<figure class="review reveal">
+					${stars(r.rating)}
+					<blockquote>${escapeHtml(String(r.text))}</blockquote>
+					<figcaption>${name}${role}</figcaption>
+				</figure>`
+			})
+			.join('')
+		if (!grid.children.length) return
+		section.hidden = false
+		// Let the scroll-reveal observer pick up the new cards.
+		setupReveal()
+	} catch {
+		// No reviews file yet, or it isn't valid JSON: leave the section hidden.
+	}
+}
+
 /* ---------- Footer year ---------- */
 
 function setupYear() {
@@ -293,3 +337,4 @@ setupPixels()
 setupThemes()
 setupYear()
 loadRelease()
+loadReviews()

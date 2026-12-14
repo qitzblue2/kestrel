@@ -33,9 +33,26 @@ before then, or launchers stop getting content and updates.
 ## The website
 
 `site/` is the website: `index.html` (home), `store.html` (the store, still "coming soon"),
-`style.css`, `main.js` and the pictures in `img/`. Its download buttons go to `/download/latest`
-and it reads the version number from `/latest.json`, so it always shows the newest release
-without any changes. After you edit it, publish it with `npx wrangler deploy`.
+`privacy.html`, `style.css`, `main.js` and the pictures in `img/`.
+
+### Reviews
+
+The home page shows a "What players say" section, filled from `site/reviews.json`. It ships as an
+empty list `[]`, so the section stays hidden until you add real reviews. Add only genuine reviews
+from people who actually use Kestrel, with their permission. Each entry looks like
+`reviews.example.json`:
+
+```json
+[
+  { "name": "Their name", "role": "optional label", "rating": 5, "text": "What they said." }
+]
+```
+
+After editing `reviews.json`, publish the site with `npx wrangler deploy`.
+
+Its download buttons go to `/download/latest` and it reads the version number from `/latest.json`,
+so it always shows the newest release without any changes. After you edit it, publish it with
+`npx wrangler deploy`.
 
 ## Test
 

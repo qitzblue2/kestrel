@@ -1587,3 +1587,54 @@ footer .legal {
 .legal-page b {
 	color: var(--text);
 }
+
+/* ---------- Reviews ---------- */
+
+.reviews {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 18px;
+}
+
+.review {
+	margin: 0;
+	padding: 26px;
+	border-radius: var(--radius);
+	background: var(--card);
+	border: 1px solid var(--line);
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.review .stars {
+	color: var(--accent);
+	letter-spacing: 2px;
+	font-size: 15px;
+}
+
+.review blockquote {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.6;
+	color: var(--text);
+}
+
+.review figcaption {
+	margin-top: auto;
+	color: var(--muted);
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.review .role {
+	display: block;
+	color: var(--faint);
+	font-weight: 500;
+}
+
+@media (max-width: 1000px) {
+	.reviews {
+		grid-template-columns: 1fr;
+	}
+}

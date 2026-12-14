@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Player name (real person, with their OK)",
+    "role": "optional, e.g. Server owner",
+    "rating": 5,
+    "text": "A real quote from someone who actually uses Kestrel. Only add reviews you genuinely received."
+  }
+]
