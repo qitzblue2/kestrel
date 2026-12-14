@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "kestrelmenu",
+	"version": "${version}",
+	"name": "Kestrel Menu",
+	"description": "An easy in-game menu: press Right Shift to switch on HUD items like FPS and keystrokes, zoom, toggle sprint, fullbright and more, and drag them where you want.",
+	"authors": ["Kestrel Launcher"],
+	"license": "GPL-3.0-or-later",
+	"icon": "assets/kestrelmenu/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.kestrel.menu.v26.KestrelMenuClient"]
+	},
+	"mixins": ["kestrelmenu.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

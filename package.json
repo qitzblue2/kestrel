@@ -1,0 +1,15 @@
+{
+	"name": "kestrel-launcher",
+	"version": "1.0.0",
+	"private": true,
+	"license": "GPL-3.0-only",
+	"scripts": {
+		"dev": "pnpm --filter @kestrel/app run dev",
+		"build": "pnpm --filter @kestrel/app run build",
+		"ui:check": "pnpm --filter @kestrel/ui run typecheck && pnpm --filter @kestrel/ui run lint && pnpm --filter @kestrel/ui run test"
+	},
+	"packageManager": "pnpm@12.11.2",
+	"engines": {
+		"node": ">=24.15.0"
+	}
+}

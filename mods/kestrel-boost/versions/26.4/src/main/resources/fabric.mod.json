@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "kestrelboost",
+	"version": "${version}",
+	"name": "Kestrel Boost",
+	"description": "Extra FPS from small speed-ups that change nothing about how the game looks or plays. Works alongside Sodium, Lithium and other performance mods.",
+	"authors": ["Kestrel Launcher"],
+	"license": "GPL-3.0-or-later",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.kestrel.boost.v26.KestrelBoostClient"]
+	},
+	"mixins": ["kestrelboost.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~26.4",
+		"java": ">=25"
+	}
+}

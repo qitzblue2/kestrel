@@ -1,0 +1,8 @@
+Cargo.lock
+pnpm-lock.yaml
+**/*.rs
+**/.sqlx
+**/dist
+packages/app-lib/migrations/**
+packages/app-lib/java/build
+apps/kestrel-ui/src/engine/generated/**

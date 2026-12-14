@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Kestrel Store: coming soon</title>
+		<meta
+			name="description"
+			content="The Kestrel Store is coming soon: capes, wings, hats and more cosmetics for Kestrel Launcher."
+		/>
+		<meta name="theme-color" content="#0e0d10" />
+		<meta property="og:title" content="Kestrel Launcher" />
+		<meta
+			property="og:description"
+			content="A faster, friendlier Minecraft launcher. Mods, HUD, more FPS and your own server, all in one app."
+		/>
+		<meta property="og:image" content="/img/launcher-skins.webp" />
+		<link rel="icon" href="/favicon.png" />
+		<link rel="stylesheet" href="/style.css" />
+		<script src="/main.js" defer></script>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<defs>
+				<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></symbol>
+				<symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z" /></symbol>
+				<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></symbol>
+				<symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z" /><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0" /><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5" /></symbol>
+				<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" /></symbol>
+				<symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4" /><path d="M3.3 19a10 10 0 1 1 17.4 0" /></symbol>
+				<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2" /><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7 6.5h.01M7 17.5h.01" /></symbol>
+				<symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z" /><circle cx="7.5" cy="10.5" r="1" /><circle cx="12" cy="7" r="1" /><circle cx="16.5" cy="10.5" r="1" /></symbol>
+				<symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a2 2 0 0 0-1 2.3l1 3.1a1 1 0 0 0 1 .7H6v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8h1.4a1 1 0 0 0 1-.7l1-3.1a2 2 0 0 0-1-2.3z" /></symbol>
+				<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></symbol>
+				<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5M3 21v-5h5" /></symbol>
+				<symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m8 11 4 4 4-4" /><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" /></symbol>
+				<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></symbol>
+				<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="M8 17v-5M13 17V7M18 17v-8" /></symbol>
+				<symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></symbol>
+				<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20" /></symbol>
+				<symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" /><path d="M22 11v2" /><path d="m10 9-2 3h4l-2 3" /></symbol>
+				<symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></symbol>
+				<symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 3v5M12 16v5M3 12h5M16 12h5" /></symbol>
+				<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></symbol>
+				<symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></symbol>
+				<symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" /></symbol>
+				<symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></symbol>
+				<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+			</defs>
+		</svg>
+
+		<div class="backdrop" aria-hidden="true">
+			<div class="grid"></div>
+			<div class="glow one"></div>
+			<div class="glow two"></div>
+			<div class="pixels"></div>
+		</div>
+
+		<header class="nav">
+			<div class="wrap">
+				<a class="brand" href="/"><img src="/img/logo.png" alt="" />Kestrel</a>
+				<nav class="nav-links" aria-label="Main">
+					<a href="/#what">What it is</a>
+					<a href="/#features">Features</a>
+					<a href="/#menu">In-game menu</a>
+					<a href="/#faq">FAQ</a>
+					<a href="/store" class="active" aria-current="page">Store<span class="soon">Soon</span></a>
+				</nav>
+				<button class="menu-toggle" aria-label="Open the menu" aria-expanded="false">
+					<svg width="20" height="20"><use href="#i-menu" /></svg>
+				</button>
+				<a class="btn primary" href="/download/latest">
+					<svg><use href="#i-download" /></svg><span class="label-long">Download</span>
+				</a>
+			</div>
+		</header>
+
+		<main>
+			<section class="store-hero">
+				<div class="wrap">
+					<span class="eyebrow fade-up">Kestrel Store</span>
+					<h1 class="words">Look <span class="gradient">different.</span></h1>
+					<p class="lead fade-up" style="animation-delay: 0.4s">
+						Capes, wings, hats and effects for your character in Kestrel. All optional: the launcher
+						stays free.
+					</p>
+				</div>
+			</section>
+
+			<section style="padding-top: 0">
+				<div class="wrap">
+					<div class="store-area">
+						<div aria-hidden="true">
+							<div class="store-filters"><span>All</span><span>Capes</span><span>Wings</span><span>Hats</span><span>Effects</span><span>Bundles</span></div>
+							<div class="products">
+						<div class="product" style="--c: #f07b2a">
+							<div class="art"><span class="badge">New</span><div class="cape"></div></div>
+							<div class="info"><b>Ember Cape</b><small>Cape</small><div class="buy"><span class="price">$3.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #38a3ff">
+							<div class="art"><div class="cape"></div></div>
+							<div class="info"><b>Frost Cape</b><small>Cape</small><div class="buy"><span class="price">$3.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #b48cff">
+							<div class="art"><span class="badge">Popular</span><div class="wings"><i></i><i></i></div></div>
+							<div class="info"><b>Amethyst Wings</b><small>Wings</small><div class="buy"><span class="price">$5.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #ffd400">
+							<div class="art"><div class="crown"></div></div>
+							<div class="info"><b>Pixel Crown</b><small>Hat</small><div class="buy"><span class="price">$2.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #3fc8c0">
+							<div class="art"><div class="orb"></div></div>
+							<div class="info"><b>Aurora Halo</b><small>Effect</small><div class="buy"><span class="price">$4.49</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #7ccf5b">
+							<div class="art"><div class="hat"></div></div>
+							<div class="info"><b>Explorer Hat</b><small>Hat</small><div class="buy"><span class="price">$1.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #ff5a45">
+							<div class="art"><span class="badge">New</span><div class="wings"><i></i><i></i></div></div>
+							<div class="info"><b>Phoenix Wings</b><small>Wings</small><div class="buy"><span class="price">$6.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #ff7ab8">
+							<div class="art"><div class="cape"></div></div>
+							<div class="info"><b>Sakura Cape</b><small>Cape</small><div class="buy"><span class="price">$3.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #f07b2a">
+							<div class="art"><span class="badge">Best value</span><div class="orb"></div></div>
+							<div class="info"><b>Kestrel+ Monthly</b><small>Membership</small><div class="buy"><span class="price">$4.99/mo</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #e8473b">
+							<div class="art"><div class="crown"></div></div>
+							<div class="info"><b>Nether Crown</b><small>Hat</small><div class="buy"><span class="price">$2.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #119c7a">
+							<div class="art"><div class="cape"></div></div>
+							<div class="info"><b>Mint Cape</b><small>Cape</small><div class="buy"><span class="price">$3.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+						<div class="product" style="--c: #ffb627">
+							<div class="art"><div class="wings"><i></i><i></i></div></div>
+							<div class="info"><b>Honey Wings</b><small>Wings</small><div class="buy"><span class="price">$5.99</span><span class="add">Add to cart</span></div></div>
+						</div>
+							</div>
+						</div>
+						<div class="store-overlay">
+							<div class="soon-card reveal zoom">
+								<div class="lock"><svg><use href="#i-bag" /></svg></div>
+								<span class="eyebrow">Coming soon</span>
+								<h2>The store isn't open yet</h2>
+								<p>
+									We're still making the first items. Download Kestrel now so you're ready when it
+									opens.
+								</p>
+								<div class="cta">
+									<a class="btn primary" href="/download/latest"><svg><use href="#i-download" /></svg>Download Kestrel</a>
+									<a class="btn ghost" href="/">Back to home</a>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="store-perks">
+						<article class="card reveal">
+							<div class="icon"><svg><use href="#i-shirt" /></svg></div>
+							<h3>Cosmetics only</h3>
+							<p>Nothing in the store changes how the game plays. No pay-to-win, ever.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.1s">
+							<div class="icon"><svg><use href="#i-users" /></svg></div>
+							<h3>Stand out</h3>
+							<p>Made to look great in your screenshots, videos and streams.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.2s">
+							<div class="icon"><svg><use href="#i-rocket" /></svg></div>
+							<h3>Supports Kestrel</h3>
+							<p>Every item helps keep the launcher free and updated.</p>
+						</article>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<div class="cols">
+					<div>
+						<a class="brand" href="/"><img src="/img/logo.png" alt="" />Kestrel</a>
+						<div>A faster, friendlier Minecraft launcher.</div>
+					</div>
+					<nav aria-label="Footer">
+						<div>
+							<b>Launcher</b>
+							<a href="/download/latest">Download</a>
+							<a href="/#features">Features</a>
+							<a href="/#faq">FAQ</a>
+						</div>
+						<div>
+							<b>More</b>
+							<a href="/store">Store</a>
+							<a href="/privacy">Privacy policy</a>
+							<a href="/#menu">Kestrel Menu</a>
+							<a href="/#what">Kestrel Boost</a>
+						</div>
+					</nav>
+				</div>
+				<div class="legal">
+					© <span data-year>2026</span> Kestrel. Built on the Modrinth App, used under the GPL-3.0 licence.
+					Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+				</div>
+			</div>
+		</footer>
+	</body>
+</html>

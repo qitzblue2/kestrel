@@ -1,0 +1,71 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+${project.minecraft_version}"
+group = 'dev.kestrel'
+
+base {
+	archivesName = 'kestrel-boost'
+}
+
+// Shared code lives in common/; only small adapters live in this folder.
+sourceSets {
+	main {
+		java.srcDirs += file('../../common/src/main/java')
+		resources.srcDirs += file('../../common/src/main/resources')
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from(rootProject.file('../../LICENSE'))
+}
+
+// Automated in-game check: `./gradlew runClientGameTest` opens a world and measures frame times.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "kestrelboost-test"
+		enableGameTests = false
+		eula = true
+	}
+}
+
+// Development-only frame-time benchmark: `./gradlew runBenchmark` opens the world copied to
+// build/run/bench/saves/bench, turns the camera in a circle and prints a KBOOST_RESULT line.
+loom {
+	runs {
+		benchmark {
+			client()
+			configName = "Benchmark"
+			source sourceSets.gametest
+			runDir = "build/run/bench"
+			vmArg "-Dkboost.bench=true"
+			programArgs "--width", "480", "--height", "270"
+		}
+	}
+}

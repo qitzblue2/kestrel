@@ -1,0 +1,1 @@
+The release build puts the Kestrel Menu jars here (`kestrel-menu-<minecraft version>.jar`), built from `mods/kestrel-menu`. They are bundled with the app, so the launcher can add the menu to an instance without downloading it.

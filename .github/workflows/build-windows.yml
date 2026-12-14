@@ -1,0 +1,251 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build Windows x64 installer
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          rustflags: ''
+          build-warnings: ''
+          cache: true
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Java
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          # The last version listed is the default; Kestrel Menu for Minecraft 26.4 needs Java 25.
+          java-version: |
+            17
+            25
+          cache: gradle
+
+      - name: Set the version for this build
+        shell: bash
+        run: |
+          # major.minor come from kestrel-ui/package.json; each build gets the next patch number,
+          # so the launcher can tell which release is newer.
+          base=$(node -p "require('./apps/kestrel-ui/package.json').version.split('.').slice(0,2).join('.')")
+          version="$base.${{ github.run_number }}"
+          node -e "const fs=require('fs');const p='apps/kestrel-ui/package.json';const j=JSON.parse(fs.readFileSync(p));j.version='$version';fs.writeFileSync(p,JSON.stringify(j,null,'\t')+'\n')"
+          echo "KESTREL_VERSION=$version" >> "$GITHUB_ENV"
+          echo "Building $version"
+
+      - name: Use production API settings
+        shell: bash
+        run: cp packages/app-lib/.env.prod packages/app-lib/.env
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the interface
+        run: |
+          pnpm --filter @kestrel/ui run typecheck
+          pnpm --filter @kestrel/ui run lint
+          pnpm --filter @kestrel/ui run test
+
+      - name: Run Rust tests
+        run: cargo test -p theseus --lib kestrel
+
+      - name: Build Kestrel Menu
+        shell: bash
+        working-directory: mods/kestrel-menu
+        run: |
+          for version in 26.4 1.21.11; do
+            ./gradlew -p "versions/$version" build --no-daemon --stacktrace
+            cp "versions/$version/build/libs/kestrel-menu-"*"+$version.jar" \
+              "../../apps/app/kestrel-menu/kestrel-menu-$version.jar"
+          done
+          ls -l ../../apps/app/kestrel-menu
+
+      - name: Build installer
+        shell: bash
+        run: |
+          config='{"bundle":{}}'
+          # With the update key set, the build also makes the signed files automatic updates need.
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            config=$(jq -c '.bundle.createUpdaterArtifacts = true' <<<"$config")
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set, so this build makes no automatic update."
+          fi
+          pnpm --filter @kestrel/app run tauri build --bundles nsis --features updater --config "$config"
+        env:
+          # Thin link-time optimisation keeps build times reasonable on CI runners.
+          CARGO_PROFILE_RELEASE_LTO: thin
+          # Optional: your own Discord application's ID turns on Discord Rich Presence.
+          KESTREL_DISCORD_CLIENT_ID: ${{ vars.KESTREL_DISCORD_CLIENT_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Name the installer
+        shell: bash
+        run: |
+          mkdir release
+          cp "target/release/bundle/nsis/Kestrel Launcher_${KESTREL_VERSION}_x64-setup.exe" \
+            "release/Kestrel-Launcher-${KESTREL_VERSION}-setup.exe"
+
+      # Code signing with SignPath Foundation's free open-source program, so Windows SmartScreen
+      # trusts the installer. It runs once the project is approved and these are set:
+      #   secret SIGNPATH_API_TOKEN, and variables SIGNPATH_ORGANIZATION_ID,
+      #   SIGNPATH_PROJECT_SLUG and SIGNPATH_POLICY_SLUG.
+      # See CODE_SIGNING_POLICY.md. SignPath signs the finished installer out of band, so the
+      # launcher's own update signature is made afterwards, over the signed file.
+      - name: Code-sign the installer (SignPath)
+        id: signpath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@4f13d373e8f0cd8d3c0465ff4877feff67a0bfc7 # v1.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: initial
+          github-artifact-id: ${{ github.run_id }}
+          wait-for-completion: true
+          output-artifact-directory: release
+
+      - name: Make the update signature
+        shell: bash
+        run: |
+          # Only needed when updates are enabled. If SignPath re-signed the installer, the update
+          # signature must be made over that signed file, so it is (re)made here.
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "No update key, so no update signature."
+            exit 0
+          fi
+          installer="release/Kestrel-Launcher-${KESTREL_VERSION}-setup.exe"
+          echo "$TAURI_SIGNING_PRIVATE_KEY" > key.b64
+          pnpm --filter @kestrel/app exec tauri signer sign -k "$(pwd)/key.b64" "$installer"
+          rm -f key.b64
+          cp "$installer.sig" "release/Kestrel-Launcher-${KESTREL_VERSION}-setup.exe.sig" 2>/dev/null || true
+          echo "$KESTREL_VERSION" > release/version.txt
+          ls -l release
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      # The Microsoft Store package. Partner Center's Product identity values go in the repository
+      # variables MSIX_IDENTITY_NAME, MSIX_PUBLISHER and MSIX_PUBLISHER_DISPLAY_NAME.
+      - name: Make the Microsoft Store package
+        shell: pwsh
+        run: |
+          $params = @{ Version = $env:KESTREL_VERSION; Out = "release/Kestrel-Launcher-$($env:KESTREL_VERSION)-store.msix" }
+          if ($env:MSIX_IDENTITY_NAME) {
+            $params.IdentityName = $env:MSIX_IDENTITY_NAME
+            $params.Publisher = $env:MSIX_PUBLISHER
+            $params.PublisherDisplayName = $env:MSIX_PUBLISHER_DISPLAY_NAME
+          } else {
+            echo "::warning::The MSIX_* variables are not set, so the Store package has a test identity and can't be uploaded yet."
+          }
+          ./apps/app/msix/make-msix.ps1 @params
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+
+      - name: Upload the Store package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Kestrel Launcher Microsoft Store package
+          if-no-files-found: error
+          path: release/Kestrel-Launcher-*-store.msix
+
+      - name: Upload installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Kestrel Launcher Windows installer
+          if-no-files-found: error
+          path: release/Kestrel-Launcher-*-setup.exe
+
+      - name: Upload release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          if-no-files-found: error
+          retention-days: 3
+          path: release/
+
+  release:
+    name: Publish the release
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: release
+
+      - name: Publish
+        shell: bash
+        working-directory: release
+        env:
+          # A token that may write to the public repository players download from.
+          GH_TOKEN: ${{ secrets.KESTREL_RELEASES_TOKEN }}
+          REPO: qitzblue2/KestrelLauncher
+        run: |
+          version=$(cat version.txt)
+          launcher="Kestrel-Launcher-$version-setup.exe"
+          if [ ! -f "$launcher.sig" ]; then
+            echo "::warning::No signed update was built (TAURI_SIGNING_PRIVATE_KEY is not set), so no release is published."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::KESTREL_RELEASES_TOKEN is not set, so no release is published."
+            exit 0
+          fi
+          # latest.json tells every launcher which version is newest and where its signed installer is.
+          jq -n \
+            --arg version "$version" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg signature "$(cat "$launcher.sig")" \
+            --arg url "https://github.com/$REPO/releases/download/v$version/$launcher" \
+            '{version: $version, notes: "New things and fixes.", pub_date: $date,
+              platforms: {"windows-x86_64": {signature: $signature, url: $url}}}' > latest.json
+          gh release create "v$version" \
+            --repo "$REPO" \
+            --title "Kestrel Launcher $version" \
+            --notes "Kestrel Launcher $version" \
+            --latest \
+            "$launcher" "$launcher.sig" latest.json

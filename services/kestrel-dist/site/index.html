@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Kestrel Launcher: a faster, friendlier Minecraft launcher</title>
+		<meta
+			name="description"
+			content="Kestrel Launcher is a free Minecraft launcher for Windows with mods, a built-in in-game menu with 22 HUD items, more FPS, 14 colour themes and your own Minecraft server in one click."
+		/>
+		<meta name="theme-color" content="#0e0d10" />
+		<meta property="og:title" content="Kestrel Launcher" />
+		<meta
+			property="og:description"
+			content="A faster, friendlier Minecraft launcher. Mods, HUD, more FPS and your own server, all in one app."
+		/>
+		<meta property="og:image" content="/img/launcher-skins.webp" />
+		<link rel="icon" href="/favicon.png" />
+		<link rel="stylesheet" href="/style.css" />
+		<script src="/main.js" defer></script>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<defs>
+				<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></symbol>
+				<symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z" /></symbol>
+				<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10" /></symbol>
+				<symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z" /><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0" /><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5" /></symbol>
+				<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z" /><path d="m2 17 10 5 10-5" /><path d="m2 12 10 5 10-5" /></symbol>
+				<symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4" /><path d="M3.3 19a10 10 0 1 1 17.4 0" /></symbol>
+				<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2" /><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7 6.5h.01M7 17.5h.01" /></symbol>
+				<symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z" /><circle cx="7.5" cy="10.5" r="1" /><circle cx="12" cy="7" r="1" /><circle cx="16.5" cy="10.5" r="1" /></symbol>
+				<symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a2 2 0 0 0-1 2.3l1 3.1a1 1 0 0 0 1 .7H6v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8h1.4a1 1 0 0 0 1-.7l1-3.1a2 2 0 0 0-1-2.3z" /></symbol>
+				<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></symbol>
+				<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5M3 21v-5h5" /></symbol>
+				<symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m8 11 4 4 4-4" /><path d="M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3" /></symbol>
+				<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></symbol>
+				<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><path d="M8 17v-5M13 17V7M18 17v-8" /></symbol>
+				<symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></symbol>
+				<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20" /></symbol>
+				<symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2" /><path d="M22 11v2" /><path d="m10 9-2 3h4l-2 3" /></symbol>
+				<symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></symbol>
+				<symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 3v5M12 16v5M3 12h5M16 12h5" /></symbol>
+				<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></symbol>
+				<symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></symbol>
+				<symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" /></symbol>
+				<symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></symbol>
+				<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+			</defs>
+		</svg>
+
+		<div class="backdrop" aria-hidden="true">
+			<div class="grid"></div>
+			<div class="glow one"></div>
+			<div class="glow two"></div>
+			<div class="pixels"></div>
+		</div>
+
+		<header class="nav">
+			<div class="wrap">
+				<a class="brand" href="/"><img src="/img/logo.png" alt="" />Kestrel</a>
+				<nav class="nav-links" aria-label="Main">
+					<a href="#what">What it is</a>
+					<a href="#features">Features</a>
+					<a href="#menu">In-game menu</a>
+					<a href="#faq">FAQ</a>
+					<a href="/store">Store<span class="soon">Soon</span></a>
+				</nav>
+				<button class="menu-toggle" aria-label="Open the menu" aria-expanded="false">
+					<svg width="20" height="20"><use href="#i-menu" /></svg>
+				</button>
+				<a class="btn primary" href="/download/latest">
+					<svg><use href="#i-download" /></svg><span class="label-long">Download</span>
+				</a>
+			</div>
+		</header>
+
+		<main>
+			<!-- Hero -->
+			<section class="hero" style="padding-top: 72px">
+				<div class="wrap">
+					<a class="pill fade-up" href="#download" style="animation-delay: 0.05s">
+						<span class="dot"></span>
+						<b data-version>New</b>
+						<span>is out now. See what's inside</span>
+					</a>
+					<h1 class="words">Minecraft, <span class="gradient">your way.</span></h1>
+					<p class="lead fade-up" style="animation-delay: 0.45s">
+						Kestrel is a free Minecraft launcher for Windows. Mods in one click, an in-game menu
+						with 22 HUD items, more FPS, and your own server running on your PC.
+					</p>
+					<div class="cta fade-up" style="animation-delay: 0.6s">
+						<a class="btn primary big" href="/download/latest">
+							<svg><use href="#i-windows" /></svg>
+							<span class="stack">Download for Windows<span class="sub" data-version>Newest version</span></span>
+						</a>
+						<a class="btn ghost big" href="#features">See the features</a>
+					</div>
+					<p class="release-note fade-up" style="animation-delay: 0.75s" data-release-line hidden>
+						<span class="live">Updated <span data-released></span></span> · Free · Windows 10 and 11 ·
+						Updates itself
+					</p>
+
+					<div class="showcase fade-up" style="animation-delay: 0.7s">
+						<div class="float-card a">
+							<span class="ico"><svg><use href="#i-gauge" /></svg></span>
+							<span>Kestrel Boost<small>More FPS, same mods</small></span>
+						</div>
+						<div class="float-card b">
+							<span class="ico"><svg><use href="#i-server" /></svg></span>
+							<span>Server online<small>Friends can join now</small></span>
+						</div>
+						<div class="float-card c">
+							<span class="ico"><svg><use href="#i-refresh" /></svg></span>
+							<span>Up to date<small><span data-version>Newest version</span></small></span>
+						</div>
+						<div class="window">
+							<div class="slides">
+								<img src="/img/launcher-skins.webp" alt="The Kestrel Launcher skins and capes page" class="on" />
+								<img src="/img/menu.webp" alt="Kestrel Menu inside Minecraft" loading="lazy" />
+								<img src="/img/launcher-servers.webp" alt="A Minecraft server running from the launcher, with its console" loading="lazy" />
+								<img src="/img/launcher-themes.webp" alt="The colour themes in the launcher settings" loading="lazy" />
+							</div>
+						</div>
+					</div>
+					<div class="tabs" role="tablist" aria-label="Screenshots">
+						<button role="tab"><span class="bar"></span>Skins and capes</button>
+						<button role="tab"><span class="bar"></span>In-game menu</button>
+						<button role="tab"><span class="bar"></span>Your own server</button>
+						<button role="tab"><span class="bar"></span>Themes</button>
+					</div>
+				</div>
+
+				<div class="marquee" aria-hidden="true">
+					<div class="track">
+						<span>Modrinth mods</span><span>22 HUD items</span><span>Kestrel Boost FPS</span><span>My servers</span><span>Skins and capes</span><span>14 colour themes</span><span>Zoom</span><span>Waypoints</span><span>Crosshair editor</span><span>Auto updates</span><span>Screenshots gallery</span><span>Playtime stats</span>
+						<span>Modrinth mods</span><span>22 HUD items</span><span>Kestrel Boost FPS</span><span>My servers</span><span>Skins and capes</span><span>14 colour themes</span><span>Zoom</span><span>Waypoints</span><span>Crosshair editor</span><span>Auto updates</span><span>Screenshots gallery</span><span>Playtime stats</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- What it is -->
+			<section id="what">
+				<div class="wrap">
+					<div class="head center reveal">
+						<span class="eyebrow">What is Kestrel?</span>
+						<h2>One app for everything you play</h2>
+						<p>
+							Kestrel puts your Minecraft versions, mods, worlds and servers in one place, then adds
+							its own tools inside the game.
+						</p>
+					</div>
+					<div class="pillars">
+						<article class="card reveal" style="--d: 0s">
+							<div class="icon"><svg><use href="#i-layers" /></svg></div>
+							<h3>The launcher</h3>
+							<p>Sign in with your Microsoft account and play any version, vanilla or modded.</p>
+							<ul>
+								<li>Instances with their own mods, worlds and settings</li>
+								<li>Browse and install mods and modpacks from Modrinth</li>
+								<li>Skins, capes, screenshots and playtime stats</li>
+							</ul>
+						</article>
+						<article class="card reveal" style="--d: 0.12s">
+							<div class="icon"><svg><use href="#i-cross" /></svg></div>
+							<h3>Kestrel Menu</h3>
+							<p>Our own mod that adds a clean menu inside Minecraft. Press Right Shift to open it.</p>
+							<ul>
+								<li>22 HUD items you can drag anywhere</li>
+								<li>Zoom, waypoints, toggle sprint and sneak</li>
+								<li>A new title screen and game menu</li>
+							</ul>
+						</article>
+						<article class="card reveal" style="--d: 0.24s">
+							<div class="icon"><svg><use href="#i-gauge" /></svg></div>
+							<h3>Kestrel Boost</h3>
+							<p>More frames per second without changing how the game looks.</p>
+							<ul>
+								<li>Works alongside Sodium and other FPS mods</li>
+								<li>Full power on laptops while you play</li>
+								<li>Lower FPS in the background to save power</li>
+							</ul>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- Feature rows -->
+			<section id="features">
+				<div class="wrap">
+					<div class="head center reveal">
+						<span class="eyebrow">Features</span>
+						<h2>Made to be easy, built to go deep</h2>
+						<p>Everything works out of the box. When you want more, it's there.</p>
+					</div>
+
+					<div class="row" id="menu">
+						<div class="text reveal left">
+							<span class="eyebrow">Kestrel Menu</span>
+							<h2>Your HUD, your rules</h2>
+							<p>
+								Switch on FPS, CPS, keystrokes, armour, coordinates, ping and 16 more. Drag them
+								where you want, change their colours and save it all as a profile.
+							</p>
+							<ul class="checks">
+								<li><svg><use href="#i-check" /></svg>22 HUD items, each with its own options</li>
+								<li><svg><use href="#i-check" /></svg>Profiles for PvP, building or recording</li>
+								<li><svg><use href="#i-check" /></svg>A keybind for every feature</li>
+								<li><svg><use href="#i-check" /></svg>Minecraft 26.4 and 1.21.11</li>
+							</ul>
+						</div>
+						<div class="stack-shots reveal right">
+							<div class="shot pixel" data-tilt><img src="/img/menu.webp" alt="The Kestrel Menu feature list" loading="lazy" /></div>
+							<div class="shot pixel back" data-tilt><img src="/img/hud.webp" alt="HUD items on screen in game" loading="lazy" /></div>
+						</div>
+					</div>
+
+					<div class="row flip">
+						<div class="text reveal right">
+							<span class="eyebrow">Game menu</span>
+							<h2>A pause menu that's actually useful</h2>
+							<p>
+								Press Esc and see how long you've played, who's online and your ping. Switch
+								features on and off right there, without opening anything else.
+							</p>
+							<ul class="checks">
+								<li><svg><use href="#i-check" /></svg>Quick switches for every feature</li>
+								<li><svg><use href="#i-check" /></svg>Open to LAN and world options in one click</li>
+								<li><svg><use href="#i-check" /></svg>Prefer the normal one? Switch back any time</li>
+							</ul>
+						</div>
+						<div class="reveal left">
+							<div class="shot pixel" data-tilt><img src="/img/game-menu.webp" alt="Kestrel's game menu" loading="lazy" /></div>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="text reveal left">
+							<span class="eyebrow">My servers</span>
+							<h2>Host a server on your own PC</h2>
+							<p>
+								Pick Vanilla, Fabric or Paper and press Start. Kestrel downloads the server and the
+								right Java for you, and gives you a live console.
+							</p>
+							<ul class="checks">
+								<li><svg><use href="#i-check" /></svg>Type commands, see who joins and leaves</li>
+								<li><svg><use href="#i-check" /></svg>Change the server settings without editing files</li>
+								<li><svg><use href="#i-check" /></svg>Friends on your Wi-Fi can join straight away</li>
+							</ul>
+						</div>
+						<div class="reveal right">
+							<div class="shot" data-tilt><img src="/img/launcher-servers.webp" alt="A running server with its console" loading="lazy" /></div>
+						</div>
+					</div>
+
+					<div class="row flip">
+						<div class="text reveal right">
+							<span class="eyebrow">Themes</span>
+							<h2>14 colour themes. Try one.</h2>
+							<p>
+								Pick a colour below and this page changes to match. The launcher has the same themes,
+								plus your own colours and custom CSS if you want to go further.
+							</p>
+							<div class="swatches" role="group" aria-label="Colour themes"></div>
+							<div class="swatch-name" aria-live="polite"></div>
+						</div>
+						<div class="reveal left">
+							<div class="shot" data-tilt><img src="/img/launcher-themes.webp" alt="Colour themes in the launcher settings" loading="lazy" /></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Bento of everything else -->
+			<section>
+				<div class="wrap">
+					<div class="head center reveal">
+						<span class="eyebrow">And a lot more</span>
+						<h2>All the little things</h2>
+					</div>
+					<div class="bento">
+						<article class="card wide reveal">
+							<div class="icon"><svg><use href="#i-search" /></svg></div>
+							<h3>Mods and modpacks from Modrinth</h3>
+							<p>Search thousands of mods, see what's already installed, and add ready-made mod sets in one click.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.08s">
+							<div class="icon"><svg><use href="#i-refresh" /></svg></div>
+							<h3>Updates itself</h3>
+							<p>New versions install in the background. You never download twice.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.16s">
+							<div class="icon"><svg><use href="#i-import" /></svg></div>
+							<h3>Move from Modrinth</h3>
+							<p>Bring your instances and game settings over from the Modrinth App.</p>
+						</article>
+						<article class="card reveal">
+							<div class="icon"><svg><use href="#i-shirt" /></svg></div>
+							<h3>Skins and capes</h3>
+							<p>Change your skin and cape and see it on your character first.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.08s">
+							<div class="icon"><svg><use href="#i-image" /></svg></div>
+							<h3>Screenshots</h3>
+							<p>Every screenshot from every instance in one gallery.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.16s">
+							<div class="icon"><svg><use href="#i-chart" /></svg></div>
+							<h3>Playtime stats</h3>
+							<p>See how long you've played and what you play most.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.24s">
+							<div class="icon"><svg><use href="#i-share" /></svg></div>
+							<h3>Share an instance</h3>
+							<p>Send your whole setup to a friend as one file.</p>
+						</article>
+						<article class="card reveal">
+							<div class="icon"><svg><use href="#i-globe" /></svg></div>
+							<h3>Server browser</h3>
+							<p>Find servers to join and add them to your game.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.08s">
+							<div class="icon"><svg><use href="#i-map" /></svg></div>
+							<h3>Waypoints</h3>
+							<p>Mark your base and find your way back.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.16s">
+							<div class="icon"><svg><use href="#i-zoom" /></svg></div>
+							<h3>Zoom and fullbright</h3>
+							<p>Scroll to zoom in, and see in the dark.</p>
+						</article>
+						<article class="card reveal" style="--d: 0.24s">
+							<div class="icon"><svg><use href="#i-battery" /></svg></div>
+							<h3>Laptop mode</h3>
+							<p>Full power while playing, with a warning when you're on battery.</p>
+						</article>
+						<article class="card wide reveal">
+							<div class="icon"><svg><use href="#i-cross" /></svg></div>
+							<h3>Crosshair editor</h3>
+							<p>Draw your own crosshair pixel by pixel, pick its colour, and use it in every world.</p>
+						</article>
+						<article class="card wide reveal" style="--d: 0.08s">
+							<div class="icon"><svg><use href="#i-code" /></svg></div>
+							<h3>Make it yours</h3>
+							<p>Move the sidebar, change the layout and motion, or write your own CSS.</p>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- Numbers -->
+			<section>
+				<div class="wrap">
+					<div class="numbers">
+						<div class="number reveal"><strong data-count="22">0</strong><span>HUD items</span></div>
+						<div class="number reveal" style="--d: 0.08s"><strong data-count="14">0</strong><span>colour themes</span></div>
+						<div class="number reveal" style="--d: 0.16s"><strong data-count="3">0</strong><span>server types: Vanilla, Fabric, Paper</span></div>
+						<div class="number reveal" style="--d: 0.24s"><strong data-count="2">0</strong><span>Minecraft versions for Kestrel Menu: 26.4 and 1.21.11</span></div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Steps -->
+			<section id="download">
+				<div class="wrap">
+					<div class="head center reveal">
+						<span class="eyebrow">Get started</span>
+						<h2>Playing in under a minute</h2>
+					</div>
+					<div class="steps">
+						<article class="card step reveal">
+							<h3>Download</h3>
+							<p>Get the installer. The button always gives you the newest version.</p>
+						</article>
+						<article class="card step reveal" style="--d: 0.1s">
+							<h3>Sign in</h3>
+							<p>Use the Microsoft account you play Minecraft with.</p>
+						</article>
+						<article class="card step reveal" style="--d: 0.2s">
+							<h3>Press Play</h3>
+							<p>Kestrel sets up Java, the game and Kestrel Menu for you.</p>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<!-- FAQ -->
+			<section id="faq">
+				<div class="wrap">
+					<div class="head center reveal">
+						<span class="eyebrow">FAQ</span>
+						<h2>Questions</h2>
+					</div>
+					<div class="faq">
+						<details class="reveal">
+							<summary>Is Kestrel free?</summary>
+							<div class="answer"><p>Yes. The launcher, Kestrel Menu and Kestrel Boost are all free. The store will only sell optional cosmetics.</p></div>
+						</details>
+						<details class="reveal">
+							<summary>Do I need to own Minecraft?</summary>
+							<div class="answer"><p>Yes. You sign in with the Microsoft account that owns Minecraft: Java Edition.</p></div>
+						</details>
+						<details class="reveal">
+							<summary>Which Minecraft versions work?</summary>
+							<div class="answer"><p>The launcher plays every Java Edition version, with or without mods. Kestrel Menu works on 26.4 and 1.21.11.</p></div>
+						</details>
+						<details class="reveal">
+							<summary>Windows says "Windows protected your PC". What do I do?</summary>
+							<div class="answer"><p>That message can show for new apps that Windows doesn't know yet. Click <b>More info</b>, then <b>Run anyway</b>.</p></div>
+						</details>
+						<details class="reveal">
+							<summary>How do updates work?</summary>
+							<div class="answer"><p>Kestrel checks for a new version when it starts and installs it for you. The download button on this page always gives you the newest one too.</p></div>
+						</details>
+						<details class="reveal">
+							<summary>I use the Modrinth App. Can I bring my stuff?</summary>
+							<div class="answer"><p>Yes. In Settings, Import from Modrinth copies your instances and your Minecraft settings, like keybinds, video and sound.</p></div>
+						</details>
+						<details class="reveal">
+							<summary>Is there a Mac or Linux version?</summary>
+							<div class="answer"><p>Not yet. Kestrel is Windows only for now.</p></div>
+						</details>
+					</div>
+				</div>
+			</section>
+
+			<!-- Final CTA -->
+			<section>
+				<div class="wrap">
+					<div class="final reveal zoom">
+						<img src="/img/logo.png" alt="" />
+						<h2>Ready to play?</h2>
+						<p>Download Kestrel for free. It keeps itself up to date.</p>
+						<div class="cta">
+							<a class="btn primary big" href="/download/latest">
+								<svg><use href="#i-windows" /></svg>
+								<span class="stack">Download for Windows<span class="sub" data-version>Newest version</span></span>
+							</a>
+							<a class="btn ghost big" href="/store"><svg><use href="#i-bag" /></svg>Store (coming soon)</a>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<div class="cols">
+					<div>
+						<a class="brand" href="/"><img src="/img/logo.png" alt="" />Kestrel</a>
+						<div>A faster, friendlier Minecraft launcher.</div>
+					</div>
+					<nav aria-label="Footer">
+						<div>
+							<b>Launcher</b>
+							<a href="/download/latest">Download</a>
+							<a href="#features">Features</a>
+							<a href="#faq">FAQ</a>
+						</div>
+						<div>
+							<b>More</b>
+							<a href="/store">Store</a>
+							<a href="/privacy">Privacy policy</a>
+							<a href="#menu">Kestrel Menu</a>
+							<a href="#what">Kestrel Boost</a>
+						</div>
+					</nav>
+				</div>
+				<div class="legal">
+					© <span data-year>2026</span> Kestrel. Built on the Modrinth App, used under the GPL-3.0 licence.
+					Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+				</div>
+			</div>
+		</footer>
+	</body>
+</html>

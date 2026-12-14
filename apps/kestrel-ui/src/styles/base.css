@@ -1,0 +1,314 @@
+/* Kestrel Launcher base styles. Every value comes from a --k-* variable so themes and custom CSS
+   can restyle the whole interface. */
+
+:root {
+	--k-background: #141417;
+	--k-surface: #1c1c21;
+	--k-raised: #26262c;
+	--k-overlay: #303037;
+	--k-border: #34343c;
+	--k-text: #ececef;
+	--k-muted: #a9a9b3;
+	--k-faint: #6f6f7a;
+	--k-accent: #f07b2a;
+	--k-on-accent: #1a0f06;
+	--k-danger: #f2555a;
+	--k-warning: #f2b84b;
+	--k-success: #46c37b;
+	--k-info: #5ea3f2;
+	--k-radius: 14px;
+	--k-radius-sm: 8px;
+	--k-radius-xs: 6px;
+	--k-font: Inter, 'Segoe UI', system-ui, sans-serif;
+	--k-font-size: 14px;
+	--k-space: 1;
+	--k-glass: 0;
+	--k-bg-image: none;
+	--k-bg-blur: 0px;
+	--k-bg-dim: 0.4;
+
+	--k-gap: calc(12px * var(--k-space));
+	--k-pad: calc(16px * var(--k-space));
+	--k-control-h: calc(36px * var(--k-space));
+	--k-accent-soft: color-mix(in srgb, var(--k-accent) 16%, transparent);
+	--k-accent-strong: color-mix(in srgb, var(--k-accent) 85%, var(--k-text));
+	--k-card: color-mix(in srgb, var(--k-surface) calc((1 - var(--k-glass)) * 100%), transparent);
+	--k-card-raised: color-mix(
+		in srgb,
+		var(--k-raised) calc((1 - var(--k-glass)) * 100%),
+		transparent
+	);
+	--k-shadow: 0 8px 28px rgb(0 0 0 / 0.28);
+	--k-focus: 0 0 0 2px var(--k-background), 0 0 0 4px var(--k-accent);
+	--k-titlebar-h: 44px;
+	/* Soft ease-out: movement starts quickly and settles gently, so things glide instead of snap. */
+	--k-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--k-fast: 200ms;
+	--k-medium: 320ms;
+	--k-slow: 480ms;
+}
+
+[data-mode='light'] {
+	--k-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
+}
+
+[data-animations='off'] *,
+[data-animations='off'] *::before,
+[data-animations='off'] *::after,
+[data-quiet] *,
+[data-quiet] *::before,
+[data-quiet] *::after {
+	transition: none !important;
+	animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+	height: 100%;
+	margin: 0;
+}
+
+body {
+	background: var(--k-background);
+	color: var(--k-text);
+	font-family: var(--k-font);
+	font-size: var(--k-font-size);
+	line-height: 1.45;
+	-webkit-font-smoothing: antialiased;
+	overflow: hidden;
+	user-select: none;
+}
+
+input,
+textarea,
+select,
+button {
+	font: inherit;
+	color: inherit;
+}
+
+input,
+textarea,
+[contenteditable],
+.k-selectable {
+	user-select: text;
+}
+
+a {
+	color: var(--k-accent);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+	margin: 0;
+}
+
+h1 {
+	font-size: 1.7em;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+h2 {
+	font-size: 1.2em;
+	font-weight: 700;
+}
+
+h3 {
+	font-size: 1.05em;
+	font-weight: 700;
+}
+
+:focus-visible {
+	outline: none;
+	box-shadow: var(--k-focus);
+}
+
+::selection {
+	background: var(--k-accent-soft);
+}
+
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--k-overlay);
+	border: 3px solid transparent;
+	background-clip: padding-box;
+	border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* Background image layer behind the whole app. */
+.k-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background-image: var(--k-bg-image);
+	background-size: cover;
+	background-position: center;
+	filter: blur(var(--k-bg-blur));
+	transform: scale(1.05);
+}
+
+.k-backdrop::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--k-background);
+	opacity: var(--k-bg-dim);
+}
+
+[data-has-background='true'] body {
+	background: transparent;
+}
+
+/* Layout helpers. */
+.k-page {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--k-gap) * 1.5);
+	padding: calc(var(--k-pad) * 1.5);
+	max-width: 1400px;
+	margin: 0 auto;
+	width: 100%;
+}
+
+.k-page-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--k-gap);
+	flex-wrap: wrap;
+}
+
+.k-row {
+	display: flex;
+	align-items: center;
+	gap: var(--k-gap);
+}
+
+.k-stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--k-gap);
+}
+
+.k-wrap {
+	flex-wrap: wrap;
+}
+
+.k-grow {
+	flex: 1;
+	min-width: 0;
+}
+
+.k-muted {
+	color: var(--k-muted);
+}
+
+.k-faint {
+	color: var(--k-faint);
+}
+
+.k-small {
+	font-size: 0.88em;
+}
+
+.k-truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.k-card {
+	background: var(--k-card);
+	border: 1px solid var(--k-border);
+	border-radius: var(--k-radius);
+	padding: var(--k-pad);
+	backdrop-filter: blur(calc(var(--k-glass) * 24px));
+}
+
+.k-section-title {
+	font-size: 0.78em;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--k-faint);
+}
+
+.k-tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+.k-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+@keyframes k-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes k-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px) scale(0.985);
+	}
+}
+
+@keyframes k-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+/* When a page opens, its first few blocks drift in one after another. */
+.k-page.page-enter-active > * {
+	animation: k-rise var(--k-slow) var(--k-ease) both;
+}
+.k-page.page-enter-active > :nth-child(2) {
+	animation-delay: 40ms;
+}
+.k-page.page-enter-active > :nth-child(3) {
+	animation-delay: 80ms;
+}
+.k-page.page-enter-active > :nth-child(4) {
+	animation-delay: 120ms;
+}
+.k-page.page-enter-active > :nth-child(n + 5) {
+	animation-delay: 160ms;
+}

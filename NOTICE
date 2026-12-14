@@ -1,0 +1,48 @@
+Kestrel Launcher
+Copyright (C) 2026 qitzblue2
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License version 3, as published by the Free
+Software Foundation. See the LICENSE file for the full text.
+
+
+Attribution (required when you redistribute)
+--------------------------------------------
+
+The GNU GPL v3 lets you redistribute and modify Kestrel Launcher. As permitted
+by section 7 of that licence, the following attribution terms also apply to the
+parts of this project written for Kestrel (everything outside the upstream
+Modrinth App code described below). If you copy, redistribute or build on
+Kestrel Launcher, in original or modified form, you must:
+
+  1. Name the original project and repository it came from:
+     "Kestrel Launcher" by qitzblue2 (https://github.com/qitzblue2/kestrel),
+     in a place people can see it, such as the README, an About screen or the
+     release notes.
+
+  2. Keep this NOTICE file and the copyright line above intact.
+
+  3. Mark your version clearly as changed if you modify it, and not present it
+     as the original, so people are not misled about where it came from.
+
+These terms ask only for credit and honesty about the origin. They do not take
+away any freedom the GNU GPL gives you.
+
+
+Upstream and third-party credits
+--------------------------------
+
+Kestrel Launcher is built on other people's free software, which keeps its own
+licence and must keep its own credit:
+
+  * The game engine (packages/) and the desktop shell (apps/app) come from the
+    Modrinth App by Rinth, Inc. (https://github.com/modrinth/code), GPL-3.0.
+  * The feature set was inspired by OneLauncher by Polyfrost
+    (https://github.com/Polyfrost/OneLauncher).
+  * Kestrel Menu's icons come from Lucide (https://lucide.dev), ISC licence.
+
+Kestrel Launcher is not made by, endorsed by or affiliated with Modrinth,
+Polyfrost, Mojang or Microsoft. Minecraft is a trademark of Mojang.
+
+Free code signing for Windows is provided by SignPath.io, with a certificate
+issued by the SignPath Foundation.

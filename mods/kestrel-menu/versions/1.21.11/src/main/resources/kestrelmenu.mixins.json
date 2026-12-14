@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "dev.kestrel.menu.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"MouseHandlerMixin",
+		"FovMixin",
+		"GammaMixin",
+		"FireMixin",
+		"TitleMixin",
+		"ChatMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
