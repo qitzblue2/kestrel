@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { confirm } from '@tauri-apps/plugin-dialog'
+import { confirm } from '@/lib/dialog'
 import { BookOpen, FolderOpen, Puzzle, RefreshCw, TriangleAlert } from 'lucide-vue-next'
 import { onMounted } from 'vue'
 

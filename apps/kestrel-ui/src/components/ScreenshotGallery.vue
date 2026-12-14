@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { confirm, save } from '@tauri-apps/plugin-dialog'
+import { save } from '@tauri-apps/plugin-dialog'
+import { confirm } from '@/lib/dialog'
 import {
 	ChevronLeft,
 	ChevronRight,
