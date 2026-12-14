@@ -291,34 +291,52 @@ function stars(rating) {
 	return `<div class="stars" aria-label="${n} out of 5">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</div>`
 }
 
+async function fetchReviews() {
+	// Reviews you add in the admin app live in content.json; reviews.json is a manual fallback.
+	try {
+		const response = await fetch('/content.json', { cache: 'no-store' })
+		if (response.ok) {
+			const content = await response.json()
+			const list = Array.isArray(content && content.reviews) ? content.reviews : []
+			const active = list.filter((r) => r && r.active !== false)
+			if (active.length) return active
+		}
+	} catch {
+		// content.json not reachable (e.g. local preview): fall through to reviews.json.
+	}
+	try {
+		const response = await fetch('/reviews.json', { cache: 'no-store' })
+		if (response.ok) {
+			const list = await response.json()
+			if (Array.isArray(list)) return list
+		}
+	} catch {
+		// No reviews file: the section stays hidden.
+	}
+	return []
+}
+
 async function loadReviews() {
 	const section = document.getElementById('reviews')
 	const grid = document.getElementById('reviews-grid')
 	if (!section || !grid) return
-	try {
-		const response = await fetch('/reviews.json', { cache: 'no-store' })
-		if (!response.ok) return
-		const reviews = await response.json()
-		if (!Array.isArray(reviews) || reviews.length === 0) return // stays hidden until you add real ones
-		grid.innerHTML = reviews
-			.filter((r) => r && typeof r.text === 'string' && r.text.trim())
-			.map((r) => {
-				const name = r.name ? escapeHtml(String(r.name)) : 'A Kestrel player'
-				const role = r.role ? `<span class="role">${escapeHtml(String(r.role))}</span>` : ''
-				return `<figure class="review reveal">
-					${stars(r.rating)}
-					<blockquote>${escapeHtml(String(r.text))}</blockquote>
-					<figcaption>${name}${role}</figcaption>
-				</figure>`
-			})
-			.join('')
-		if (!grid.children.length) return
-		section.hidden = false
-		// Let the scroll-reveal observer pick up the new cards.
-		setupReveal()
-	} catch {
-		// No reviews file yet, or it isn't valid JSON: leave the section hidden.
-	}
+	const reviews = await fetchReviews()
+	if (!reviews.length) return // stays hidden until you add real ones
+	grid.innerHTML = reviews
+		.filter((r) => r && typeof r.text === 'string' && r.text.trim())
+		.map((r) => {
+			const name = r.name ? escapeHtml(String(r.name)) : 'A Kestrel player'
+			const role = r.role ? `<span class="role">${escapeHtml(String(r.role))}</span>` : ''
+			return `<figure class="review reveal">
+				${stars(r.rating)}
+				<blockquote>${escapeHtml(String(r.text))}</blockquote>
+				<figcaption>${name}${role}</figcaption>
+			</figure>`
+		})
+		.join('')
+	if (!grid.children.length) return
+	section.hidden = false
+	setupReveal()
 }
 
 /* ---------- Footer year ---------- */

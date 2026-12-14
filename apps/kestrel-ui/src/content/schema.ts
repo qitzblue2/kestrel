@@ -114,10 +114,23 @@ export interface Announcement {
 	endsAt: string
 }
 
+export interface Review {
+	id: string
+	active: boolean
+	/** The reviewer's name, shown under the quote. */
+	name: string
+	/** An optional label under the name, e.g. "Server owner". */
+	role: string
+	/** 0-5 stars; 0 hides the stars. */
+	rating: number
+	text: string
+}
+
 export interface KestrelContent {
 	version: number
 	updatedAt: string
 	announcements: Announcement[]
+	reviews: Review[]
 	sponsors: Sponsor[]
 	modSets: ContentModSet[]
 	servers: ContentServer[]
@@ -136,6 +149,7 @@ export function emptyContent(): KestrelContent {
 		version: CONTENT_VERSION,
 		updatedAt: '',
 		announcements: [],
+		reviews: [],
 		sponsors: [],
 		modSets: [],
 		servers: [],
@@ -243,6 +257,20 @@ export function sanitizeContent(raw: unknown): KestrelContent {
 			} satisfies Announcement
 		})
 		.filter((a) => a.title)
+	out.reviews = list(root.reviews)
+		.map((entry, i) => {
+			const o = obj(entry)
+			const rating = Math.round(Number(o.rating))
+			return {
+				id: id(o.id, `review-${i + 1}`),
+				active: bool(o.active, true),
+				name: str(o.name, 60),
+				role: str(o.role, 60),
+				rating: Number.isFinite(rating) ? Math.max(0, Math.min(5, rating)) : 0,
+				text: str(o.text, 400, true),
+			} satisfies Review
+		})
+		.filter((r) => r.text)
 	out.sponsors = list(root.sponsors)
 		.map((entry, i) => {
 			const o = obj(entry)
@@ -343,6 +371,7 @@ export function liveContent(content: KestrelContent): KestrelContent {
 	return {
 		...content,
 		announcements: content.announcements.filter((a) => sponsorLive(a)),
+		reviews: content.reviews.filter((r) => r.active),
 		sponsors: content.sponsors.filter((s) => sponsorLive(s)),
 		modSets: content.modSets.filter((s) => s.active),
 		servers: content.servers.filter((s) => s.active),
