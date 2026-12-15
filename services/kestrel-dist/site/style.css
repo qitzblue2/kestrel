@@ -1638,3 +1638,183 @@ footer .legal {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* ---------- Heads-up note under the hero CTA ---------- */
+
+.heads-up {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 16px auto 0;
+	padding: 10px 16px;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+	background: color-mix(in srgb, var(--accent) 10%, transparent);
+	color: var(--muted);
+	font-size: 14.5px;
+	max-width: 100%;
+}
+
+.heads-up svg {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--accent);
+}
+
+.heads-up a {
+	color: var(--accent);
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.heads-up a:hover {
+	text-decoration: underline;
+}
+
+/* ---------- Install guide ---------- */
+
+.install-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 36px;
+	align-items: center;
+}
+
+.install-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: install;
+	display: grid;
+	gap: 18px;
+}
+
+.install-steps li {
+	counter-increment: install;
+	position: relative;
+	padding: 5px 0 5px 52px;
+	color: var(--muted);
+	font-size: 17px;
+	line-height: 1.5;
+	min-height: 36px;
+}
+
+.install-steps li::before {
+	content: counter(install);
+	position: absolute;
+	left: 0;
+	top: 2px;
+	width: 36px;
+	height: 36px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-weight: 800;
+	font-size: 16px;
+}
+
+.install-steps b {
+	color: var(--text);
+}
+
+/* Mock of the Windows SmartScreen dialog */
+.smartscreen {
+	background: #f3f3f3;
+	color: #1b1b1b;
+	border-radius: 10px;
+	padding: 26px 24px 22px;
+	box-shadow: 0 30px 70px -25px rgba(0, 0, 0, 0.8);
+	border: 1px solid rgba(0, 0, 0, 0.1);
+	font-family: 'Segoe UI', system-ui, sans-serif;
+	max-width: 440px;
+	margin-inline: auto;
+	width: 100%;
+}
+
+.smartscreen__title {
+	font-size: 21px;
+	font-weight: 600;
+	margin-bottom: 12px;
+}
+
+.smartscreen__body {
+	margin: 0 0 18px;
+	font-size: 14px;
+	color: #444;
+	line-height: 1.5;
+}
+
+.smartscreen__link {
+	position: relative;
+	margin: 0 0 42px;
+	color: #0067c0;
+	font-size: 14px;
+	text-decoration: underline;
+	width: max-content;
+}
+
+.smartscreen__buttons {
+	display: flex;
+	gap: 10px;
+	justify-content: flex-end;
+}
+
+.smartscreen__btn {
+	position: relative;
+	padding: 7px 18px;
+	border-radius: 4px;
+	background: #e1e1e1;
+	border: 1px solid #adadad;
+	font-size: 13.5px;
+	color: #1b1b1b;
+}
+
+.smartscreen__btn--go {
+	background: #fff;
+	border-color: #0067c0;
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.smartscreen__tag {
+	position: absolute;
+	top: calc(100% + 8px);
+	left: 0;
+	white-space: nowrap;
+	padding: 3px 9px;
+	border-radius: 6px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 12px;
+	font-weight: 700;
+	font-family: 'Inter', system-ui, sans-serif;
+}
+
+.smartscreen__btn .smartscreen__tag {
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.install-note {
+	margin: 44px auto 0;
+	max-width: 680px;
+	text-align: center;
+	color: var(--faint);
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+.install-note a {
+	color: var(--accent);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+	.install-grid {
+		grid-template-columns: 1fr;
+		gap: 44px;
+	}
+}
