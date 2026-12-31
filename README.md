@@ -73,8 +73,6 @@ Set this up once in this repository's **Settings → Secrets and variables → A
 | `TAURI_SIGNING_PRIVATE_KEY` | The private key whose public half is `plugins.updater.pubkey` in `apps/app/tauri.conf.json` |
 | `KESTREL_RELEASES_TOKEN` | A fine-grained token for `qitzblue2/KestrelLauncher` with **Contents: Read and write**, so the build can publish releases there |
 
-Once the project is accepted into the [SignPath Foundation](https://signpath.org) open-source program, add the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_POLICY_SLUG`, and the build signs each installer so Windows no longer warns. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
-
 Keep the private key safe. If it is lost, make a new pair with `pnpm --filter @kestrel/app tauri signer generate`, put the new public key in `tauri.conf.json`, and reinstall the launcher once by hand.
 
 ## Building
@@ -89,7 +87,7 @@ pnpm build    # build an installer
 pnpm ui:check # type check, lint and test the interface
 ```
 
-The **Build Windows installer** GitHub Actions workflow builds the launcher on every push, and signs it through SignPath once that is set up. Until then Windows SmartScreen warns about the unsigned installer; choose **More info → Run anyway**.
+The **Build Windows installer** GitHub Actions workflow builds the launcher on every push. The installer is not code-signed, so Windows SmartScreen warns about it; choose **More info → Run anyway**.
 
 | Folder | What it is |
 | --- | --- |
@@ -113,7 +111,5 @@ project and repository, "Kestrel Launcher" by qitzblue2
 - The engine in `packages/` and the desktop shell in `apps/app` come from the [Modrinth App](https://github.com/modrinth/code) by Rinth, Inc., which is also GPL-3.0.
 - The feature set was inspired by [OneLauncher](https://github.com/Polyfrost/OneLauncher).
 - Kestrel Menu's icons come from [Lucide](https://lucide.dev) (ISC licence).
-
-Free Windows code signing is provided by [SignPath.io](https://signpath.io), certificate by the [SignPath Foundation](https://signpath.org).
 
 Kestrel is not made by or affiliated with Modrinth, Polyfrost, Mojang or Microsoft. Minecraft is a trademark of Mojang. Kestrel does not send usage data anywhere; see the [privacy policy](https://kestrelmc.org/privacy).

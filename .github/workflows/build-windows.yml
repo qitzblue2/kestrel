@@ -121,31 +121,11 @@ jobs:
           cp "target/release/bundle/nsis/Kestrel Launcher_${KESTREL_VERSION}_x64-setup.exe" \
             "release/Kestrel-Launcher-${KESTREL_VERSION}-setup.exe"
 
-      # Code signing with SignPath Foundation's free open-source program, so Windows SmartScreen
-      # trusts the installer. It runs once the project is approved and these are set:
-      #   secret SIGNPATH_API_TOKEN, and variables SIGNPATH_ORGANIZATION_ID,
-      #   SIGNPATH_PROJECT_SLUG and SIGNPATH_POLICY_SLUG.
-      # See CODE_SIGNING_POLICY.md. SignPath signs the finished installer out of band, so the
-      # launcher's own update signature is made afterwards, over the signed file.
-      - name: Code-sign the installer (SignPath)
-        id: signpath
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        uses: signpath/github-action-submit-signing-request@4f13d373e8f0cd8d3c0465ff4877feff67a0bfc7 # v1.2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
-          artifact-configuration-slug: initial
-          github-artifact-id: ${{ github.run_id }}
-          wait-for-completion: true
-          output-artifact-directory: release
-
       - name: Make the update signature
         shell: bash
         run: |
-          # Only needed when updates are enabled. If SignPath re-signed the installer, the update
-          # signature must be made over that signed file, so it is (re)made here.
+          echo "$KESTREL_VERSION" > release/version.txt
+          # Only needed when updates are enabled.
           if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             echo "No update key, so no update signature."
             exit 0
@@ -155,7 +135,6 @@ jobs:
           pnpm --filter @kestrel/app exec tauri signer sign -k "$(pwd)/key.b64" "$installer"
           rm -f key.b64
           cp "$installer.sig" "release/Kestrel-Launcher-${KESTREL_VERSION}-setup.exe.sig" 2>/dev/null || true
-          echo "$KESTREL_VERSION" > release/version.txt
           ls -l release
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
