@@ -54,7 +54,7 @@ async function setEngine(
 			</p>
 			<KSetting
 				title="Give the game more of your computer"
-				description="Windows puts the game ahead of other programs, so frames stay smoother. Pick Normal if other programs feel slow while you play."
+				description="Windows puts the game ahead of other programs, so frames stay smoother. This starts once Minecraft has loaded, so your computer stays usable while it opens. Pick Normal if other programs feel slow while you play."
 				stacked
 			>
 				<KSegmented

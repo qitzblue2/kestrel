@@ -104,12 +104,108 @@ pub enum GameGpu {
     Windows,
 }
 
-/// Gives a freshly started game process the priority chosen in the settings and keeps Windows
-/// from power-throttling it. Failing to do so is only logged: the game still runs.
-pub async fn apply_game_priority(state: &State, pid: Option<u32>) {
+/// Sets up a freshly started game process: low priority while it loads, then the priority chosen
+/// in the settings, and no power throttling. Failing to do so is only logged: the game still runs.
+///
+/// Loading keeps every processor core busy. At a raised priority that leaves nothing for Windows
+/// itself, and the whole computer freezes until the game is up.
+///
+/// `is_java` is false when a wrapper command was started instead of the game. A wrapper's low
+/// priority would be inherited by the game and never raised again, so it skips the loading step.
+pub async fn apply_game_priority(
+    state: &State,
+    pid: Option<u32>,
+    is_java: bool,
+) {
     let Some(pid) = pid else { return };
     let settings = KestrelSettings::get(state).await.unwrap_or_default();
-    set_priority(pid, settings.game_priority, settings.no_power_throttling);
+    game_process::set_up(
+        pid,
+        settings.game_priority,
+        settings.no_power_throttling,
+        is_java,
+    );
+}
+
+/// Decides when a starting game has finished loading, from one sample a second.
+#[cfg(any(windows, test))]
+#[derive(Default)]
+struct LoadWatch {
+    seconds: u32,
+    seconds_with_window: u32,
+    calm_seconds: u32,
+}
+
+#[cfg(any(windows, test))]
+impl LoadWatch {
+    /// Share of the whole processor above which the game still counts as loading.
+    const BUSY_SHARE: f64 = 0.6;
+    /// Quiet spells between loading steps are shorter than this.
+    const CALM_SECONDS: u32 = 8;
+    /// A slow computer may stay busy even in the menu, so stop waiting at some point.
+    const MAX_SECONDS_WITH_WINDOW: u32 = 90;
+    const MAX_SECONDS: u32 = 300;
+
+    /// Takes the next sample and returns whether loading is over.
+    fn finished(&mut self, has_window: bool, cpu_share: f64) -> bool {
+        self.seconds += 1;
+        if has_window {
+            self.seconds_with_window += 1;
+        }
+        if has_window && cpu_share < Self::BUSY_SHARE {
+            self.calm_seconds += 1;
+        } else {
+            self.calm_seconds = 0;
+        }
+        self.calm_seconds >= Self::CALM_SECONDS
+            || self.seconds_with_window >= Self::MAX_SECONDS_WITH_WINDOW
+            || self.seconds >= Self::MAX_SECONDS
+    }
+}
+
+#[cfg(test)]
+mod load_watch_tests {
+    use super::LoadWatch;
+
+    fn seconds_until_finished(sample: impl Fn(u32) -> (bool, f64)) -> u32 {
+        let mut watch = LoadWatch::default();
+        (1..)
+            .find(|second| {
+                let (has_window, cpu_share) = sample(*second);
+                watch.finished(has_window, cpu_share)
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn kestrel_waits_for_the_window_and_the_loading_rush() {
+        // Window after 10 seconds, busy until second 25.
+        assert_eq!(
+            seconds_until_finished(|s| (
+                s > 10,
+                if s <= 25 { 0.95 } else { 0.2 }
+            )),
+            33
+        );
+    }
+
+    #[test]
+    fn kestrel_ignores_short_pauses_while_loading() {
+        // A five second pause at second 12 does not count as loaded.
+        assert_eq!(
+            seconds_until_finished(|s| {
+                let pause = (12..17).contains(&s);
+                (true, if s <= 30 && !pause { 0.9 } else { 0.2 })
+            }),
+            38
+        );
+    }
+
+    #[test]
+    fn kestrel_stops_waiting_eventually() {
+        assert_eq!(seconds_until_finished(|s| (s > 10, 1.0)), 100);
+        assert_eq!(seconds_until_finished(|_| (false, 0.1)), 300);
+    }
 }
 
 /// Tells Windows which graphics card to run the game's Java on, before it starts.
@@ -237,68 +333,215 @@ mod java_tests {
 }
 
 #[cfg(windows)]
-fn set_priority(pid: u32, priority: GamePriority, no_throttling: bool) {
-    use windows::Win32::Foundation::CloseHandle;
+mod game_process {
+    use super::{GamePriority, LoadWatch};
+    use std::time::{Duration, Instant};
+    use windows::Win32::Foundation::{
+        CloseHandle, FILETIME, HANDLE, HWND, LPARAM, WAIT_TIMEOUT,
+    };
     use windows::Win32::System::Threading::{
-        ABOVE_NORMAL_PRIORITY_CLASS, HIGH_PRIORITY_CLASS, OpenProcess,
+        ABOVE_NORMAL_PRIORITY_CLASS, BELOW_NORMAL_PRIORITY_CLASS,
+        GetProcessTimes, HIGH_PRIORITY_CLASS, NORMAL_PRIORITY_CLASS,
+        OpenProcess, PROCESS_CREATION_FLAGS,
         PROCESS_POWER_THROTTLING_CURRENT_VERSION,
         PROCESS_POWER_THROTTLING_EXECUTION_SPEED,
         PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
-        PROCESS_POWER_THROTTLING_STATE, PROCESS_SET_INFORMATION,
-        ProcessPowerThrottling, SetPriorityClass, SetProcessInformation,
+        PROCESS_POWER_THROTTLING_STATE, PROCESS_QUERY_LIMITED_INFORMATION,
+        PROCESS_SET_INFORMATION, PROCESS_SYNCHRONIZE, ProcessPowerThrottling,
+        SetPriorityClass, SetProcessInformation, WaitForSingleObject,
     };
-    let class = match priority {
-        GamePriority::Normal => None,
-        GamePriority::AboveNormal => Some(ABOVE_NORMAL_PRIORITY_CLASS),
-        GamePriority::High => Some(HIGH_PRIORITY_CLASS),
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetWindowThreadProcessId, IsWindowVisible,
     };
-    if class.is_none() && !no_throttling {
-        return;
+    use windows::core::BOOL;
+
+    /// An open handle to the game. Holding it also keeps Windows from reusing the process id.
+    struct Game {
+        handle: HANDLE,
+        pid: u32,
     }
-    // SAFETY: OpenProcess returns an owned handle that is only used here and closed below.
-    unsafe {
-        match OpenProcess(PROCESS_SET_INFORMATION, false, pid) {
-            Ok(handle) => {
-                if let Some(class) = class
-                    && let Err(err) = SetPriorityClass(handle, class)
-                {
-                    tracing::warn!(
-                        "Could not raise the game's priority: {err}"
-                    );
-                }
-                if no_throttling {
-                    // Control both kinds of throttling and switch them off: full speed,
-                    // and the game's timer requests are honoured even when minimised.
-                    let throttling = PROCESS_POWER_THROTTLING_STATE {
-                        Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
-                        ControlMask: PROCESS_POWER_THROTTLING_EXECUTION_SPEED
-                            | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
-                        StateMask: 0,
-                    };
-                    if let Err(err) = SetProcessInformation(
-                        handle,
-                        ProcessPowerThrottling,
-                        std::ptr::from_ref(&throttling).cast(),
-                        size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32,
-                    ) {
-                        tracing::warn!(
-                            "Could not turn off power throttling for the game: {err}"
-                        );
-                    }
-                }
-                let _ = CloseHandle(handle);
-            }
+
+    // SAFETY: a process handle may be used from any thread.
+    unsafe impl Send for Game {}
+
+    impl Drop for Game {
+        fn drop(&mut self) {
+            // SAFETY: the handle is owned by this value and closed only here.
+            let _ = unsafe { CloseHandle(self.handle) };
+        }
+    }
+
+    pub fn set_up(
+        pid: u32,
+        priority: GamePriority,
+        no_throttling: bool,
+        is_java: bool,
+    ) {
+        let access = PROCESS_SET_INFORMATION
+            | PROCESS_QUERY_LIMITED_INFORMATION
+            | PROCESS_SYNCHRONIZE;
+        // SAFETY: returns an owned handle, which `Game` closes.
+        let game = match unsafe { OpenProcess(access, false, pid) } {
+            Ok(handle) => Game { handle, pid },
             Err(err) => {
                 tracing::warn!(
-                    "Could not open the game process to raise its priority: {err}"
+                    "Could not open the game process to set its priority: {err}"
+                );
+                return;
+            }
+        };
+        if no_throttling {
+            game.stop_throttling();
+        }
+        let class = match priority {
+            GamePriority::Normal => NORMAL_PRIORITY_CLASS,
+            GamePriority::AboveNormal => ABOVE_NORMAL_PRIORITY_CLASS,
+            GamePriority::High => HIGH_PRIORITY_CLASS,
+        };
+        if !is_java {
+            game.set_priority(class);
+            return;
+        }
+        game.set_priority(BELOW_NORMAL_PRIORITY_CLASS);
+        // If the thread cannot start, the game keeps running at the low priority.
+        if let Err(err) = std::thread::Builder::new()
+            .name("game-priority".to_string())
+            .spawn(move || game.raise_when_loaded(class))
+        {
+            tracing::warn!("Could not watch the game while it loads: {err}");
+        }
+    }
+
+    impl Game {
+        fn set_priority(&self, class: PROCESS_CREATION_FLAGS) {
+            // SAFETY: the handle is open for as long as `self` lives.
+            if let Err(err) = unsafe { SetPriorityClass(self.handle, class) } {
+                tracing::warn!("Could not set the game's priority: {err}");
+            }
+        }
+
+        fn stop_throttling(&self) {
+            // Control both kinds of throttling and switch them off: full speed, and the
+            // game's timer requests are honoured even when minimised.
+            let throttling = PROCESS_POWER_THROTTLING_STATE {
+                Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+                ControlMask: PROCESS_POWER_THROTTLING_EXECUTION_SPEED
+                    | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
+                StateMask: 0,
+            };
+            // SAFETY: the pointer and size describe `throttling`, which outlives the call.
+            if let Err(err) = unsafe {
+                SetProcessInformation(
+                    self.handle,
+                    ProcessPowerThrottling,
+                    std::ptr::from_ref(&throttling).cast(),
+                    size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32,
+                )
+            } {
+                tracing::warn!(
+                    "Could not turn off power throttling for the game: {err}"
                 );
             }
+        }
+
+        fn raise_when_loaded(self, class: PROCESS_CREATION_FLAGS) {
+            let cores = std::thread::available_parallelism()
+                .map_or(1.0, |cores| cores.get() as f64);
+            let mut watch = LoadWatch::default();
+            let mut last_time = Instant::now();
+            let mut last_cpu = self.cpu_time().unwrap_or_default();
+            // Waits a second at a time, and stops as soon as the game exits.
+            // SAFETY: the handle is open for as long as `self` lives.
+            while unsafe { WaitForSingleObject(self.handle, 1000) }
+                == WAIT_TIMEOUT
+            {
+                let now = Instant::now();
+                let cpu = self.cpu_time().unwrap_or(last_cpu);
+                let share = cpu.saturating_sub(last_cpu).as_secs_f64()
+                    / (now - last_time).as_secs_f64()
+                    / cores;
+                last_time = now;
+                last_cpu = cpu;
+                if watch.finished(self.has_window(), share) {
+                    self.set_priority(class);
+                    tracing::info!(
+                        "Game finished loading, switched it to its chosen priority"
+                    );
+                    return;
+                }
+            }
+        }
+
+        /// Processor time used so far, added up over all cores.
+        fn cpu_time(&self) -> Option<Duration> {
+            let [mut created, mut exited, mut kernel, mut user] =
+                [FILETIME::default(); 4];
+            // SAFETY: all pointers are to live local values.
+            unsafe {
+                GetProcessTimes(
+                    self.handle,
+                    &raw mut created,
+                    &raw mut exited,
+                    &raw mut kernel,
+                    &raw mut user,
+                )
+            }
+            .ok()?;
+            // FILETIME counts steps of 100 nanoseconds.
+            let steps = |time: FILETIME| {
+                (u64::from(time.dwHighDateTime) << 32)
+                    | u64::from(time.dwLowDateTime)
+            };
+            Some(Duration::from_nanos((steps(kernel) + steps(user)) * 100))
+        }
+
+        fn has_window(&self) -> bool {
+            struct Search {
+                pid: u32,
+                found: bool,
+            }
+            unsafe extern "system" fn check(
+                window: HWND,
+                search: LPARAM,
+            ) -> BOOL {
+                // SAFETY: `search` is the `Search` passed to EnumWindows below, which only
+                // calls this while it runs.
+                let search = unsafe { &mut *(search.0 as *mut Search) };
+                let mut pid = 0;
+                // SAFETY: `pid` is a live local value.
+                let visible = unsafe {
+                    GetWindowThreadProcessId(window, Some(&raw mut pid));
+                    pid == search.pid && IsWindowVisible(window).as_bool()
+                };
+                search.found |= visible;
+                (!search.found).into()
+            }
+            let mut search = Search {
+                pid: self.pid,
+                found: false,
+            };
+            // Stopping early is reported as an error, so only `found` matters.
+            // SAFETY: `search` outlives the call.
+            let _ = unsafe {
+                EnumWindows(Some(check), LPARAM(&raw mut search as isize))
+            };
+            search.found
         }
     }
 }
 
 #[cfg(not(windows))]
-fn set_priority(_pid: u32, _priority: GamePriority, _no_throttling: bool) {}
+mod game_process {
+    use super::GamePriority;
+
+    pub fn set_up(
+        _pid: u32,
+        _priority: GamePriority,
+        _no_throttling: bool,
+        _is_java: bool,
+    ) {
+    }
+}
 
 /// A named set of launch settings. A field left as `None` is not changed when the preset is
 /// applied to an instance.

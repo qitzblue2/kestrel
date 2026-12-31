@@ -270,6 +270,7 @@ impl ProcessManager {
         let synced_options_dir = state.directories.synced_options_dir();
         command.ensure_dirs_exist.push(synced_options_dir.clone());
         command.read_write_paths.push(synced_options_dir);
+        let is_java = wrapper.is_none();
         if let Some(mut wrapper) = wrapper {
             let wrapper_executable = wrapper.remove(0);
             let java = std::mem::replace(
@@ -291,8 +292,10 @@ impl ProcessManager {
             .await
             .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
         let child_pid = mc_proc.id();
-        crate::state::kestrel_settings::apply_game_priority(state, child_pid)
-            .await;
+        crate::state::kestrel_settings::apply_game_priority(
+            state, child_pid, is_java,
+        )
+        .await;
         crate::state::kestrel_power::on_game_started(state).await;
 
         let stdout = mc_proc
